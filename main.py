@@ -21,6 +21,11 @@ def main() -> None:
     out = Path(os.environ.get("ENTRY_OUTPUT", "/output/entry.txt"))
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(TEXT, encoding="utf-8")
+    # Self-check: the sealed scorer only accepts 1-1000 chars of non-blank
+    # UTF-8, so fail loudly here instead of shipping an invalid entry.
+    written = out.read_text(encoding="utf-8")
+    if written != TEXT or not 1 <= len(written) <= 1000 or not written.strip():
+        raise SystemExit("entry.txt failed self-check")
 
 
 if __name__ == "__main__":
